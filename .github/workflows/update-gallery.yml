@@ -1,0 +1,112 @@
+name: Update F8x photo gallery
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - gallery.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: f8x-gallery-main
+  cancel-in-progress: false
+
+jobs:
+  update-gallery:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest photo repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Generate gallery.json
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path, PurePosixPath
+
+          # Accept coded uploads and existing names such as F80 M3 Alpine White.webp.
+          prefix = r"F80|F82|F83|3C93|8M93|3R93|4Y93|3U93|4Z93|3S73|4S93"
+          coded_pattern = re.compile(rf"^({prefix})[ _-]+([A-Z0-9]{{3}})(?:[ _-]+(.*))?$", re.I)
+          name_pattern = re.compile(rf"^({prefix})[ _-]+(.+)$", re.I)
+          extensions = {".webp", ".jpg", ".jpeg", ".png", ".avif"}
+          groups, names = {}, {}
+          side = r"\b(?:side profile|side view|sideview|sideprofile|side on|side|profile)\b"
+          def normalize_name(raw):
+              name = raw.lower()
+              name = re.sub(r"^[a-z0-9]{3}\s*-\s*", "", name)
+              name = re.sub(r"\bind\b", "", name)
+              name = re.sub(r"[^a-z0-9]+", " ", name).strip()
+              fixes = {"saphire":"sapphire","saphhire":"sapphire","sahkir":"sakhir","tanzininite":"tanzanite","paypaya":"papaya","melborune":"melbourne","grey":"gray","met":"metallic"}
+              name = " ".join(fixes.get(word, word) for word in name.split())
+              name = re.sub(r"\s+(?:side profile|side view|sideview|sideprofile|side on|side|profile|front angle|rear angle|primary)(?:\s+\d+)?$", "", name).strip()
+              if name in ("silverstone metallic ii","silverstone ii"):
+                  name = "silverstone"
+              return re.sub(r"\s+metallic$", "", name)
+          def rank_photo(description):
+              tag = re.sub(r"[^a-z0-9]+", " ", description.lower())
+              return 0 if re.search(side,tag) else 1 if "primary" in tag.split() else 2 if "front angle" in tag else 3
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
+          for path in tracked:
+              if not path:
+                  continue
+              file = PurePosixPath(path)
+              if file.suffix.lower() not in extensions or not Path(path).is_file():
+                  continue
+              # Explicit chassis + paint-code naming takes precedence; do not read GTS as a paint code.
+              match = coded_pattern.fullmatch(file.stem)
+              if match and any(c.isdigit() for c in match.group(2)):
+                  chassis, paint, description = match.groups()
+                  key = f"{chassis.upper()}:{paint.upper()}"
+                  groups.setdefault(key, []).append((rank_photo(description or ""), path))
+                  continue
+              match = name_pattern.fullmatch(file.stem)
+              if not match:
+                  continue
+              chassis, description = match.groups()
+              chassis = chassis.upper()
+              description = re.sub(r"^(?:M3|M4)[ _-]+", "", description, flags=re.I)
+              # Separate F82 special editions so standard coupe photos won't be mixed in.
+              edition = re.match(r"^(GTS|CS)[ _-]+(.+)$", description, re.I)
+              if chassis == "F82" and edition:
+                  chassis = "4S93" if edition.group(1).upper() == "GTS" else "3S73"
+                  description = edition.group(2)
+              # Also accept old files such as F82 M4 379 Velvet Blue metallic.webp.
+              embedded = re.match(r"^([A-Z0-9]{3})[ _-]+(.+)$", description,re.I)
+              if embedded and any(c.isdigit() for c in embedded.group(1)):
+                  groups.setdefault(f"{chassis}:{embedded.group(1).upper()}", []).append((rank_photo(embedded.group(2)),path))
+                  description = embedded.group(2)
+              color = normalize_name(description)
+              if color:
+                  names.setdefault(f"{chassis}:{color}", []).append((rank_photo(description), path))
+
+          def sorted_manifest(entries):
+              return {
+                  key: [path for _, path in sorted(set(items), key=lambda x: (x[0], x[1].casefold(), x[1]))]
+                  for key, items in sorted(entries.items())
+              }
+          manifest = {"version": 1, "photos": sorted_manifest(groups), "names": sorted_manifest(names)}
+          Path("gallery.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Indexed {len(groups)} coded paint groups and {len(names)} named paint groups")
+          PY
+
+      - name: Commit updated gallery
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gallery.json
+          if git diff --cached --quiet; then
+            echo "Gallery is already up to date."
+            exit 0
+          fi
+          git commit -m "Update F8x photo gallery"
+          git push origin HEAD:main
