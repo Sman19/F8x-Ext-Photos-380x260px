@@ -1,0 +1,81 @@
+name: Update F8x photo gallery
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - gallery.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: f8x-gallery-main
+  cancel-in-progress: false
+
+jobs:
+  update-gallery:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest photo repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Generate gallery.json
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path, PurePosixPath
+
+          # Examples: F80_300_Alpine_White.webp,
+          # F82_P56_Signal_Green_Front_Angle.webp, 4S93_300_Alpine_White.webp.
+          # The optional exact model code takes priority over the general chassis.
+          prefix = r"F80|F82|F83|3C93|8M93|3R93|4Y93|3U93|4Z93|3S73|4S93"
+          pattern = re.compile(rf"^({prefix})[ _-]+([A-Z0-9]{{3}})(?:[ _-]+(.*))?$", re.I)
+          extensions = {".webp", ".jpg", ".jpeg", ".png", ".avif"}
+          groups = {}
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
+          for path in tracked:
+              if not path:
+                  continue
+              file = PurePosixPath(path)
+              if file.suffix.lower() not in extensions or not Path(path).is_file():
+                  continue
+              match = pattern.fullmatch(file.stem)
+              if not match:
+                  # Existing non-coded names remain supported by the HTML's original URLs.
+                  continue
+              chassis, paint, description = match.groups()
+              key = f"{chassis.upper()}:{paint.upper()}"
+              tag = re.sub(r"[^a-z0-9]+", " ", (description or "").lower())
+              # Prefer explicit primary/front-angle photos for the inventory thumbnail.
+              rank = 0 if "primary" in tag.split() else 1 if "front angle" in tag else 2
+              groups.setdefault(key, []).append((rank, path))
+
+          photos = {
+              key: [path for _, path in sorted(set(entries), key=lambda x: (x[0], x[1].casefold(), x[1]))]
+              for key, entries in sorted(groups.items())
+          }
+          manifest = {"version": 1, "photos": photos}
+          Path("gallery.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Indexed {sum(map(len, photos.values()))} photos across {len(photos)} chassis/paint pairs")
+          PY
+
+      - name: Commit updated gallery
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gallery.json
+          if git diff --cached --quiet; then
+            echo "Gallery is already up to date."
+            exit 0
+          fi
+          git commit -m "Update F8x photo gallery"
+          git push origin HEAD:main
