@@ -1,11 +1,184 @@
 {
   "version": 1,
   "photos": {
-    "F82:GTS": [
-      "F82 GTS Black Saphhire Metallic.png",
-      "F82 GTS Frozen Grey Metallic.png",
-      "F82 GTS Mineral Grey.png",
+    "F82:379": [
+      "F82 M4 379 Velvet Blue metallic.webp"
+    ]
+  },
+  "names": {
+    "3S73:alpine white": [
+      "F82 M4 CS Alpine White.jpeg"
+    ],
+    "3S73:black sapphire": [
+      "F82 M4 CS Black Sapphire Metallic.jpeg"
+    ],
+    "3S73:frozen dark blue": [
+      "F82 M4 CS Frozen Dark Blue.jpeg"
+    ],
+    "3S73:lime rock gray": [
+      "F82 m4 CS Lime Rock Grey.png"
+    ],
+    "3S73:melbourne red": [
+      "F82 M4 CS Melborune Red.jpeg"
+    ],
+    "3S73:san marino blue": [
+      "F82 M4 CS San Marino Blue.jpeg"
+    ],
+    "4S93:black sapphire": [
+      "F82 GTS Black Saphhire Metallic.png"
+    ],
+    "4S93:frozen gray": [
+      "F82 GTS Frozen Grey Metallic.png"
+    ],
+    "4S93:mineral gray": [
+      "F82 GTS Mineral Grey.png"
+    ],
+    "4S93:mineral white": [
       "F82 GTS Mineral White Metallic.png"
+    ],
+    "F80:alpine white": [
+      "F80 M3 Alpine White.webp"
+    ],
+    "F80:austin yellow": [
+      "F80 M3 Austin Yellow.webp"
+    ],
+    "F80:black sapphire": [
+      "F80 M3 Black Saphire Metallic.webp"
+    ],
+    "F80:sakhir orange": [
+      "F80 M3 Sahkir Orange Met..webp"
+    ],
+    "F80:silverstone": [
+      "F80 M3 SIlverstone Metallic II.webp"
+    ],
+    "F80:yas marina blue": [
+      "F80 M3 Yas Marina Blue Met..webp"
+    ],
+    "F82:alpine white": [
+      "F82 M3 Alpine White.webp"
+    ],
+    "F82:atlantis blue": [
+      "F82 M4 Atlantis Blue Met..webp"
+    ],
+    "F82:austin yellow": [
+      "F82 M4 Austin Yellow.webp"
+    ],
+    "F82:azurite black": [
+      "F82 M4 Azurite Black Met. .webp"
+    ],
+    "F82:barbera red": [
+      "F82 M4 Barbera Red Met..webp"
+    ],
+    "F82:black sapphire": [
+      "F82 M4 Black Sapphire Metallic.webp"
+    ],
+    "F82:champagne quartz": [
+      "F82 M4 Champagne Quartz Metallic.webp"
+    ],
+    "F82:dakar yellow ii": [
+      "F82 M4 Dakar Yellow II.webp"
+    ],
+    "F82:daytona violet": [
+      "F82 M4 Daytona Violet Metallic.webp"
+    ],
+    "F82:fashion gray": [
+      "F82 M4 Fashion Grey .webp"
+    ],
+    "F82:ferrari red": [
+      "F82 M4 Ferrari Red.webp"
+    ],
+    "F82:fire orange ii": [
+      "F82 M4 Fire Orange II .webp"
+    ],
+    "F82:frozen black": [
+      "F82 M4 Frozen Black Metallic .webp"
+    ],
+    "F82:frozen brilliant white": [
+      "F82 M4 Frozen Brilliant White Metallic.webp"
+    ],
+    "F82:frozen red": [
+      "F82 M4 Frozen Red Metallic.webp"
+    ],
+    "F82:frozen silver": [
+      "F82 M4 Frozen Silver Metallic.webp"
+    ],
+    "F82:grigio medio": [
+      "F82 M4 Grigio Medio.webp"
+    ],
+    "F82:grigio telesto pearl": [
+      "F82 M3 Grigio Telesto Pearl.webp"
+    ],
+    "F82:hellrot": [
+      "F82 M4 Hellrot.webp"
+    ],
+    "F82:imola red ii": [
+      "F82 M4 Imola Red II.webp"
+    ],
+    "F82:java green": [
+      "F82 M4 Java green metallic.webp"
+    ],
+    "F82:laguna seca blue": [
+      "F82 M4 Laguna Seca Blue.webp"
+    ],
+    "F82:le mans blue": [
+      "F82 M4 Le Mans blue met..webp"
+    ],
+    "F82:macao blue": [
+      "F82 M4 Macao Blue Metallic.webp"
+    ],
+    "F82:mineral gray": [
+      "F82 M4 Mineral Gray Metallic.webp"
+    ],
+    "F82:mineral white": [
+      "F82 M4 Mineral White Metallic.webp"
+    ],
+    "F82:monte carlo blue": [
+      "F82 M4 Monte Carlo Blue Met..webp"
+    ],
+    "F82:moonstone": [
+      "F82 M4 Moonstone Metallic.webp"
+    ],
+    "F82:papaya orange": [
+      "F82 M4 Paypaya Orange.webp"
+    ],
+    "F82:pyrite brown": [
+      "F82 M4 Pyrite Brown Metallic.webp"
+    ],
+    "F82:ruby red ii": [
+      "F82 M3 Ruby Red II.webp"
+    ],
+    "F82:sakhir orange": [
+      "F82 M4 Sahkir Orange.webp"
+    ],
+    "F82:san marino blue": [
+      "F82 M4 San Marino Blue.webp"
+    ],
+    "F82:santorini blue ii": [
+      "F82 M4 Santorini Blue II.webp"
+    ],
+    "F82:signal green": [
+      "F82 M4 Signal Green.webp"
+    ],
+    "F82:silverstone": [
+      "F82 M4 Silverstone Metallic.webp"
+    ],
+    "F82:smoked topaz": [
+      "F82 M4 Smoked Topaz Metallic.webp"
+    ],
+    "F82:tanzanite blue": [
+      "F82 M4 Tanzininite Blue Metallic.webp"
+    ],
+    "F82:valencia orange": [
+      "F82 M4 Valencia Orange.webp"
+    ],
+    "F82:velvet blue": [
+      "F82 M4 379 Velvet Blue metallic.webp"
+    ],
+    "F82:violet blue 2": [
+      "F82 M4 Violet Blue 2.webp"
+    ],
+    "F82:yas marina blue": [
+      "F82 M4 Yas Marina Blue Metallic.webp"
     ]
   }
 }
